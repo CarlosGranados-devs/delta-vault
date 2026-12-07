@@ -1,6 +1,8 @@
-# Finanzas Personales · Trading e Inversiones
+# DeltaVault
 
-Aplicación web **mobile-first** para gestionar tus finanzas diarias, tu banca de trading/parlays y tu portafolio de inversiones en un solo lugar —manteniendo cada módulo **completamente aislado**.
+**Liquidez, PnL y Portafolio.**
+
+DeltaVault es una aplicación web **mobile-first** para gestionar tus finanzas diarias, tu banca de trading/parlays y tu portafolio de inversiones en un solo lugar, manteniendo cada módulo **completamente aislado** y **sincronizado en tiempo real** entre todos tus dispositivos.
 
 Construida con **Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase**, lista para desplegar en **Vercel** e instalable como **PWA**.
 
@@ -8,7 +10,7 @@ Construida con **Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase*
 
 ## ✨ Características
 
-### Resumen (dashboard)
+### Resumen
 - Balance total disponible (efectivo + digital) y desglose por tipo de dinero.
 - Ingresos, gastos, ahorro neto y tasa de ahorro del mes.
 - Gráfica de ingresos vs. gastos de los últimos 6 meses.
@@ -55,12 +57,19 @@ Construida con **Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase*
 - Colores de progreso: verde `<75%`, amarillo `75–99%`, rojo `≥100%`.
 - Metas de ahorro con monto objetivo, fecha, icono, color y aportes.
 
+### Sincronización en tiempo real
+- Un solo canal de Supabase Realtime (`deltavault-realtime`) filtrado por `user_id`.
+- Cualquier cambio en laptop, celular o PWA se refleja en el otro dispositivo en menos de un segundo, **sin recargar la página**.
+- Debounce de 300 ms para agrupar ráfagas de cambios y refrescar una sola vez.
+- Reconexión automática al volver del segundo plano (`visibilitychange`, `focus`, `online`).
+- Indicador de estado **“En vivo” / “Reconectando...”** en el menú lateral y el drawer móvil.
+
 ### General
 - Autenticación con Supabase (registro, login, sesión persistente).
 - **RLS estricto por usuario** en todas las tablas.
 - Interfaz **100% en español**, tema oscuro por defecto, estética tipo Binance / Linear / Stripe.
 - Navegación móvil por menú hamburguesa `≡` y sidebar colapsable en escritorio.
-- PWA instalable con manifest, iconos y página offline.
+- PWA instalable con manifest, iconos, favicon SVG y página offline.
 - Service worker con caché del shell y recursos estáticos.
 
 ---
@@ -69,13 +78,37 @@ Construida con **Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase*
 
 Los tres mundos están separados a nivel de datos y de cálculo:
 
-| Módulo | Impacta ingresos/gastos | Impacta liquidez diaria |
-| --- | --- | --- |
-| Finanzas diarias | ✅ Sí | ✅ Sí |
-| Trading / Parlays | ❌ No | Solo mediante transferencia de banca |
-| Inversiones | ❌ No | ❌ No |
+| Módulo | Impacta ingresos/gastos | Impacta liquidez diaria | Sincronización |
+| --- | --- | --- | --- |
+| Finanzas diarias | ✅ Sí | ✅ Sí | ✅ Realtime |
+| Trading / Parlays | ❌ No | Solo mediante transferencia de banca | ✅ Realtime |
+| Inversiones | ❌ No | ❌ No | ✅ Realtime |
 
 Una **transferencia interna** mueve saldo entre cuentas, o entre la banca de trading y una cuenta, pero **nunca** se contabiliza como ingreso ni como gasto.
+
+---
+
+## ⚡ Cómo funciona Realtime
+
+1. `RealtimeSyncProvider` monta un canal de Supabase:
+   ```ts
+   supabase
+     .channel("deltavault-realtime")
+     .on(
+       "postgres_changes",
+       { event: "*", schema: "public", filter: `user_id=eq.${userId}` },
+       callback
+     )
+     .subscribe();
+   ```
+2. Cada evento remoto programa un `router.refresh()` con debounce de 300 ms.
+3. Los Server Components vuelven a leer de Supabase y la pantalla se actualiza sin recargar.
+4. Al recuperar foco o volver del segundo plano, el canal se recrea y se fuerza una sincronización.
+5. El indicador del menú muestra **“En vivo”** cuando el canal está `SUBSCRIBED` y **“Reconectando...”** cuando se cae la red.
+
+La base de datos debe tener las tablas en la publicación `supabase_realtime` y `REPLICA IDENTITY FULL`. Ambos ajustes se aplican con [`supabase/schema.sql`](./supabase/schema.sql) o, si tu base ya existía, con [`supabase/enable_realtime.sql`](./supabase/enable_realtime.sql).
+
+> Supabase Realtime respeta RLS: solo recibes eventos de filas que tu usuario puede leer. No se necesita service role.
 
 ---
 
@@ -86,7 +119,7 @@ Una **transferencia interna** mueve saldo entre cuentas, o entre la banca de tra
 - **Tailwind CSS 3.4** + componentes estilo Shadcn/UI sobre Radix.
 - **Lucide React** para iconografía.
 - **Recharts** para gráficas.
-- **Supabase** (`@supabase/ssr` + `@supabase/supabase-js`) para Auth, Postgres y RLS.
+- **Supabase** (`@supabase/ssr` + `@supabase/supabase-js`) para Auth, Postgres, RLS y Realtime.
 - **Sonner** para notificaciones.
 - **Vercel** como destino de despliegue.
 
@@ -97,12 +130,14 @@ Una **transferencia interna** mueve saldo entre cuentas, o entre la banca de tra
 ```text
 .
 ├── public/
-│   ├── icons/                  # Iconos PWA generados
+│   ├── icons/                  # Iconos PWA generados (Δ DeltaVault)
+│   ├── isotype.svg             # Isotipo SVG / favicon
 │   └── sw.js                   # Service worker
 ├── scripts/
-│   └── generate-icons.mjs      # Regenera iconos PWA (sharp)
+│   └── generate-icons.mjs      # Regenera iconos e isotipo (sharp)
 ├── supabase/
-│   └── schema.sql              # Esquema completo, triggers, RLS y vistas
+│   ├── schema.sql              # Esquema completo, triggers, RLS, vistas y Realtime
+│   └── enable_realtime.sql     # Realtime para bases de datos ya existentes
 ├── src/
 │   ├── app/
 │   │   ├── (app)/              # Rutas protegidas
@@ -114,10 +149,15 @@ Una **transferencia interna** mueve saldo entre cuentas, o entre la banca de tra
 │   │   │   └── presupuestos/
 │   │   ├── (auth)/             # Login y registro
 │   │   ├── offline/
+│   │   ├── icon.svg            # Favicon SVG
+│   │   ├── apple-icon.png
 │   │   ├── layout.tsx
 │   │   └── manifest.ts
-│   ├── components/             # UI, shell, diálogos y gráficas
-│   ├── hooks/
+│   ├── components/
+│   │   ├── brand.tsx           # Isotipo Δ y marca DeltaVault
+│   │   ├── realtime-sync-provider.tsx
+│   │   ├── sync-status.tsx     # Indicador “En vivo” / “Reconectando...”
+│   │   └── ...
 │   ├── lib/
 │   │   ├── actions.ts          # Server Actions (mutaciones)
 │   │   ├── auth.ts
@@ -154,12 +194,14 @@ npm install
 2. Ve a **SQL Editor**.
 3. Copia y ejecuta el contenido completo de [`supabase/schema.sql`](./supabase/schema.sql).
 
-El script es **idempotente**: crea las 14 tablas, índices, checks, triggers, categorías por defecto, políticas RLS, permisos y las vistas `v_account_balances` y `v_credit_card_balances`.
+El script es **idempotente**: crea las 14 tablas, índices, checks, triggers, categorías por defecto, políticas RLS, permisos, las vistas `v_account_balances` / `v_credit_card_balances` y habilita Realtime.
 
 Al registrarse un usuario, un trigger crea automáticamente:
 - Su perfil.
 - Sus 5 categorías de ingreso y 9 de gasto.
 - Su configuración inicial de banca de trading.
+
+> ¿Ya tenías la base creada antes de DeltaVault Realtime? Ejecuta solo [`supabase/enable_realtime.sql`](./supabase/enable_realtime.sql).
 
 ### 4. Variables de entorno
 
@@ -168,9 +210,16 @@ Crea `.env.local` en la raíz:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Puedes obtener ambas en **Supabase → Project Settings → API**.
+Puedes obtener las credenciales en **Supabase → Project Settings → API**.
+
+| Variable | Obligatoria | Uso |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | URL del proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Clave pública `anon` (protegida por RLS) |
+| `NEXT_PUBLIC_SITE_URL` | Recomendada | Dominio público para OpenGraph y metadata |
 
 > La app incluye valores placeholder para que `npm run build` no falle sin variables, pero **en ejecución necesitas las credenciales reales**.
 
@@ -186,7 +235,7 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## ▲ Despliegue en Vercel
+## ▲ Despliegue en Vercel + Supabase
 
 1. Sube el proyecto a GitHub/GitLab/Bitbucket.
 2. En Vercel, **Add New → Project** e importa el repositorio.
@@ -194,10 +243,12 @@ Abre [http://localhost:3000](http://localhost:3000).
 4. Agrega las variables de entorno:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL` (tu dominio final de Vercel)
 5. Deploy.
 6. En Supabase ve a **Authentication → URL Configuration** y agrega:
    - **Site URL**: `https://tu-dominio.vercel.app`
    - **Redirect URLs**: `https://tu-dominio.vercel.app/**`
+7. Confirma que Realtime está activo en **Database → Replication** o ejecutando `supabase/enable_realtime.sql`.
 
 No se requiere ninguna configuración adicional para el App Router, los Server Actions ni la PWA.
 
@@ -205,8 +256,9 @@ No se requiere ninguna configuración adicional para el App Router, los Server A
 
 ## 📱 PWA
 
-- Manifest en `src/app/manifest.ts`.
-- Iconos en `public/icons/` y en `src/app/` (`icon.png`, `apple-icon.png`).
+- Manifest en `src/app/manifest.ts` con `name` y `short_name` **DeltaVault**.
+- Isotipo SVG en `public/isotype.svg` y `src/app/icon.svg`.
+- Iconos PNG en `public/icons/` y `src/app/apple-icon.png`.
 - Service worker en `public/sw.js` registrado desde el layout raíz.
 - Página offline en `/offline`.
 - En móvil, abre la app en el navegador y elige **“Agregar a pantalla de inicio”**.
@@ -217,7 +269,7 @@ Para regenerar los iconos:
 node scripts/generate-icons.mjs
 ```
 
-> Requiere `sharp`, que se instala como dependencia de desarrollo del script.
+> Requiere `sharp`, incluido como dependencia de desarrollo.
 
 ---
 
@@ -225,6 +277,7 @@ node scripts/generate-icons.mjs
 
 - Todas las tablas tienen **Row Level Security** activado.
 - Cada política exige `auth.uid() = user_id` (o `auth.uid() = id` en `profiles`).
+- Realtime usa la sesión del usuario y respeta RLS; el filtro por `user_id` evita recibir eventos ajenos.
 - Los Server Actions validan sesión, formato de fecha, montos, pertenencia de cuentas/activos y reglas de negocio antes de escribir.
 - Las ventas de inversiones se validan contra las participaciones disponibles.
 - Los pagos de tarjeta y transferencias de trading no pueden exceder la deuda o banca disponible.
@@ -240,7 +293,7 @@ node scripts/generate-icons.mjs
 | `npm run build` | Build de producción + verificación de tipos |
 | `npm start` | Servidor de producción |
 | `npm run lint` | Lint de Next.js |
-| `node scripts/generate-icons.mjs` | Regenera los iconos PWA |
+| `node scripts/generate-icons.mjs` | Regenera iconos e isotipo de DeltaVault |
 
 ---
 
@@ -249,6 +302,12 @@ node scripts/generate-icons.mjs
 **La app redirige siempre a `/login`**
 - Verifica que `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` estén definidas y sean correctas.
 - Reinicia el servidor después de cambiar `.env.local`.
+
+**El indicador dice “Reconectando...”**
+- Revisa tu conexión a internet.
+- Confirma que ejecutaste `supabase/enable_realtime.sql` (o la sección 15 de `schema.sql`).
+- En Supabase, revisa **Database → Replication** y que las tablas estén en la publicación `supabase_realtime`.
+- Revisa la consola del navegador: los errores de Realtime se registran con el prefijo `[DeltaVault Realtime]`.
 
 **No aparecen las categorías al registrarme**
 - Confirma que ejecutaste `supabase/schema.sql` completo, incluido el trigger `on_auth_user_created`.

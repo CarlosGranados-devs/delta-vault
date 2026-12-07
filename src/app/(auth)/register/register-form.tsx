@@ -109,7 +109,7 @@ export function RegisterForm() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Crea tu cuenta</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Tus datos quedan aislados y protegidos desde el primer momento.
+          Tus datos quedan aislados y sincronizados en vivo desde el primer momento.
         </p>
       </div>
 

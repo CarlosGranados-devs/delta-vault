@@ -5,22 +5,67 @@ import { Toaster } from "sonner";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import "./globals.css";
 
+const SITE_NAME = "DeltaVault";
+const SITE_TITLE = "DeltaVault — Liquidez, PnL y Portafolio";
+const SITE_DESCRIPTION =
+  "Liquidez, PnL y Portafolio. Finanzas personales, trading y inversiones en un solo lugar, con saldos aislados y sincronización en tiempo real entre tus dispositivos.";
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://delta-vault.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Finanzas · Trading · Inversiones",
-    template: "%s · Finanzas",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Finanzas personales, trading y portafolio de inversiones. Cada módulo con su propio saldo y aislamiento total por usuario.",
-  applicationName: "Finanzas",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   manifest: "/manifest.webmanifest",
+  keywords: [
+    "DeltaVault",
+    "finanzas personales",
+    "trading",
+    "parlays",
+    "inversiones",
+    "portafolio",
+    "presupuestos",
+    "Supabase",
+  ],
+  authors: [{ name: "DeltaVault" }],
+  openGraph: {
+    type: "website",
+    locale: "es_SV",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/icons/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "DeltaVault — Liquidez, PnL y Portafolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/icons/icon-512.png"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Finanzas",
+    title: SITE_NAME,
   },
   icons: {
-    icon: "/icons/icon-192.png",
+    icon: [
+      { url: "/isotype.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
     apple: "/icons/icon-192.png",
   },
   formatDetection: { telephone: false },

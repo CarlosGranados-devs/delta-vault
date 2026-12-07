@@ -1,6 +1,6 @@
 {
-  "name": "finanzas-personales",
-  "version": "1.0.0",
+  "name": "deltavault",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

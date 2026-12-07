@@ -5,9 +5,8 @@ import {
   CalendarRange,
   CandlestickChart,
   ShieldCheck,
-  TrendingUp,
 } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { Brand, DeltaVaultMark } from "@/components/brand";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
@@ -38,13 +37,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className="relative hidden overflow-hidden border-r border-border/70 bg-[#080B0F] p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" />
+        <DeltaVaultMark
+          withGlow={false}
+          className="pointer-events-none absolute -right-14 top-1/2 h-80 w-80 -translate-y-1/2 opacity-[0.035]"
+        />
 
-        <Brand />
+        <Brand className="relative" />
 
         <div className="relative max-w-lg">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-400">
-            <TrendingUp className="h-3.5 w-3.5" />
-            Tu centro financiero
+            <DeltaVaultMark withGlow={false} className="h-4 w-4" />
+            Liquidez, PnL y Portafolio
           </div>
           <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight">
             Todo tu dinero.
@@ -52,8 +55,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <span className="text-muted-foreground">Cada cuenta en su lugar.</span>
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Gestiona tus gastos diarios, la banca de trading y tu portafolio de
-            inversiones en un solo lugar, sin que un módulo contamine al otro.
+            DeltaVault reúne tus gastos diarios, la banca de trading y tu
+            portafolio de inversiones en un solo lugar, sin que un módulo
+            contamine al otro.
           </p>
 
           <div className="mt-8 space-y-3">
@@ -105,7 +109,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         <p className="mt-8 text-center text-[11px] text-muted-foreground/70">
-          Uso personal · Tus datos están protegidos con RLS por usuario.
+          DeltaVault · Tus datos están protegidos con RLS por usuario y se
+          sincronizan en vivo.
         </p>
       </main>
     </div>

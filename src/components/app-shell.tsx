@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Brand } from "@/components/brand";
+import { SyncStatus } from "@/components/sync-status";
 import { TransactionDialog } from "@/components/transaction-dialog";
 import { Button } from "@/components/ui/button";
 import { DialogOverlay, DialogPortal } from "@/components/ui/dialog";
@@ -64,14 +65,16 @@ export function AppShell({
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("finanzas:sidebar");
+    const saved =
+      window.localStorage.getItem("deltavault:sidebar") ??
+      window.localStorage.getItem("finanzas:sidebar");
     if (saved === "1") setCollapsed(true);
   }, []);
 
   function toggleCollapsed() {
     const next = !collapsed;
     setCollapsed(next);
-    window.localStorage.setItem("finanzas:sidebar", next ? "1" : "0");
+    window.localStorage.setItem("deltavault:sidebar", next ? "1" : "0");
   }
 
   async function handleLogout() {
@@ -192,6 +195,15 @@ export function AppShell({
 
           <div
             className={cn(
+              "flex items-center",
+              collapsed ? "justify-center" : "justify-start px-1"
+            )}
+          >
+            <SyncStatus compact={collapsed} />
+          </div>
+
+          <div
+            className={cn(
               "flex items-center gap-2.5 rounded-xl border border-border/60 bg-secondary/25 p-2",
               collapsed && "flex-col"
             )}
@@ -266,6 +278,7 @@ export function AppShell({
           <Brand />
         </div>
         <div className="flex items-center gap-1.5">
+          <SyncStatus compact className="mr-1" />
           <Button
             size="icon"
             onClick={() => setQuickOpen(true)}
@@ -288,7 +301,7 @@ export function AppShell({
               Menú principal
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">
-              Navegación entre los módulos de finanzas.
+              Navegación entre los módulos de DeltaVault.
             </DialogPrimitive.Description>
 
             <div className="flex h-16 items-center justify-between border-b border-border/60 px-5">
@@ -315,6 +328,12 @@ export function AppShell({
                 <Plus className="h-4 w-4" />
                 Nuevo movimiento
               </Button>
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/60">
+                  Sincronización
+                </span>
+                <SyncStatus />
+              </div>
               <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-secondary/25 p-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-emerald-500/5 text-[11px] font-bold text-emerald-400 ring-1 ring-emerald-500/20">
                   {initials(user.name)}

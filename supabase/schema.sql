@@ -569,3 +569,54 @@ comment on view public.v_account_balances is
   'Saldo vivo de cada cuenta. Suma ingresos, resta gastos/compras y aplica transferencias internas.';
 comment on view public.v_credit_card_balances is
   'Deuda consumida y crédito disponible calculados desde los movimientos.';
+
+-- =============================================================================
+-- 15. REALTIME — sincronización en vivo entre dispositivos
+--
+--    DeltaVault escucha cambios INSERT / UPDATE / DELETE con un único canal
+--    filtrado por user_id. REPLICA IDENTITY FULL permite que los eventos
+--    DELETE y UPDATE incluyan los valores anteriores necesarios para que
+--    Supabase Realtime aplique RLS correctamente.
+-- =============================================================================
+do $$
+declare
+  tbl    text;
+  tables text[] := array[
+    'categories',
+    'accounts',
+    'credit_cards',
+    'transactions',
+    'loans',
+    'loan_payments',
+    'trading_settings',
+    'trading_operations',
+    'trading_transfers',
+    'investment_assets',
+    'investment_transactions',
+    'budgets',
+    'savings_goals'
+  ];
+begin
+  -- La publicación existe por defecto en Supabase; se crea si falta.
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    create publication supabase_realtime;
+  end if;
+
+  foreach tbl in array tables loop
+    execute format('alter table public.%I replica identity full', tbl);
+
+    if not exists (
+      select 1
+      from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = tbl
+    ) then
+      execute format(
+        'alter publication supabase_realtime add table public.%I',
+        tbl
+      );
+    end if;
+  end loop;
+end;
+$$;

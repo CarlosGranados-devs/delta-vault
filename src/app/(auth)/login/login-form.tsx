@@ -63,7 +63,7 @@ export function LoginForm() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Bienvenido de nuevo</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Entra para ver tus cuentas, trading e inversiones.
+          Entra para ver tus cuentas, trading e inversiones en DeltaVault.
         </p>
       </div>
 

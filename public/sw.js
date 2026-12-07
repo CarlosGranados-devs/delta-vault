@@ -1,6 +1,11 @@
-const CACHE_NAME = "finanzas-shell-v1";
+const CACHE_NAME = "deltavault-shell-v1";
 const OFFLINE_URL = "/offline";
-const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [
+  "/offline",
+  "/isotype.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

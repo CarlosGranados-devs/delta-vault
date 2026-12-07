@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Finanzas · Trading · Inversiones",
-    short_name: "Finanzas",
+    name: "DeltaVault — Liquidez, PnL y Portafolio",
+    short_name: "DeltaVault",
     description:
-      "Control de finanzas personales, trading y portafolio de inversiones con banca totalmente aislada.",
+      "Finanzas personales, trading y portafolio de inversiones con saldos aislados y sincronización en tiempo real.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
@@ -37,6 +37,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Resumen", url: "/dashboard" },
       { name: "Movimientos", url: "/movimientos" },
       { name: "Trading", url: "/trading" },
+      { name: "Inversiones", url: "/inversiones" },
     ],
   };
 }

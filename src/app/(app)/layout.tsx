@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
+import { RealtimeSyncProvider } from "@/components/realtime-sync-provider";
 import { getProfile, requireUser } from "@/lib/auth";
 import { getQuickAddData } from "@/lib/data";
 
@@ -24,15 +25,17 @@ export default async function AppLayout({
     "Usuario";
 
   return (
-    <AppShell
-      user={{
-        name,
-        email: user.email ?? "",
-        currency: profile?.currency ?? "USD",
-      }}
-      quickAdd={quickAdd}
-    >
-      {children}
-    </AppShell>
+    <RealtimeSyncProvider userId={user.id}>
+      <AppShell
+        user={{
+          name,
+          email: user.email ?? "",
+          currency: profile?.currency ?? "USD",
+        }}
+        quickAdd={quickAdd}
+      >
+        {children}
+      </AppShell>
+    </RealtimeSyncProvider>
   );
 }

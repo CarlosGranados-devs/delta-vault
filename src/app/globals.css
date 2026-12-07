@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 15% 4%;
+    --foreground: 210 25% 96%;
+    --card: 220 14% 7%;
+    --card-foreground: 210 25% 96%;
+    --popover: 220 14% 8%;
+    --popover-foreground: 210 25% 96%;
+    --primary: 162 100% 38%;
+    --primary-foreground: 220 20% 4%;
+    --secondary: 220 12% 12%;
+    --secondary-foreground: 210 20% 92%;
+    --muted: 220 12% 11%;
+    --muted-foreground: 215 12% 58%;
+    --accent: 220 12% 14%;
+    --accent-foreground: 210 20% 96%;
+    --destructive: 355 90% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 12% 15%;
+    --input: 220 12% 17%;
+    --ring: 162 100% 38%;
+    --radius: 0.85rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(70% 45% at 12% -5%, rgba(0, 192, 135, 0.07), transparent 60%),
+      radial-gradient(50% 40% at 100% 0%, rgba(99, 102, 241, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(0, 192, 135, 0.28);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.4);
+  }
+}
+
+@layer components {
+  .accounting {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .card-surface {
+    @apply rounded-2xl border border-border/80 bg-card/70 backdrop-blur-xl;
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+      0 20px 50px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+    backdrop-filter: blur(14px);
+  }
+
+  .text-gain {
+    color: #00c087;
+  }
+
+  .text-loss {
+    color: #f6465d;
+  }
+
+  .bg-gain-soft {
+    background-color: rgba(0, 192, 135, 0.12);
+  }
+
+  .bg-loss-soft {
+    background-color: rgba(246, 70, 93, 0.12);
+  }
+
+  .noise {
+    position: relative;
+  }
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes overlay-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-show {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.dialog-overlay[data-state="open"] {
+  animation: overlay-show 160ms ease-out;
+}
+.dialog-overlay[data-state="closed"] {
+  animation: overlay-show 120ms ease-in reverse;
+}
+.dialog-content[data-state="open"] {
+  animation: dialog-show 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dialog-content[data-state="closed"] {
+  animation: dialog-show 120ms ease-in reverse;
+}
+.sheet-content[data-state="open"] {
+  animation: slide-in-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sheet-content-right[data-state="open"] {
+  animation: slide-in-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: hsl(var(--muted-foreground));
+  font-size: 11px;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}
